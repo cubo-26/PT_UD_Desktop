@@ -1,0 +1,7 @@
+﻿services:
+  pt_ud_desktop_truyen_tranh:
+    image: pt_ud_desktop_truyen_tranh
+    build:
+      context: .
+      dockerfile: PT_UD_Desktop_Truyen_Tranh/Dockerfile
+

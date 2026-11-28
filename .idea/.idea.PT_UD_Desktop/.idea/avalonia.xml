@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AvaloniaProject">
+    <option name="projectPerEditor">
+      <map>
+        <entry key="PT_UD_Desktop_ThuVienSach/App.axaml" value="PT_UD_Desktop_ThuVienSach/PT_UD_Desktop_ThuVienSach.csproj" />
+        <entry key="PT_UD_Desktop_ThuVienSach/Views/BookEditorWindow.axaml" value="PT_UD_Desktop_ThuVienSach/PT_UD_Desktop_ThuVienSach.csproj" />
+        <entry key="PT_UD_Desktop_ThuVienSach/Views/ConfirmDialog.axaml" value="PT_UD_Desktop_ThuVienSach/PT_UD_Desktop_ThuVienSach.csproj" />
+        <entry key="PT_UD_Desktop_ThuVienSach/Views/LoanEditorWindow.axaml" value="PT_UD_Desktop_ThuVienSach/PT_UD_Desktop_ThuVienSach.csproj" />
+        <entry key="PT_UD_Desktop_ThuVienSach/Views/MainWindow.axaml" value="PT_UD_Desktop_ThuVienSach/PT_UD_Desktop_ThuVienSach.csproj" />
+        <entry key="PT_UD_Desktop_ThuVienSach/Views/TopicEditorWindow.axaml" value="PT_UD_Desktop_ThuVienSach/PT_UD_Desktop_ThuVienSach.csproj" />
+      </map>
+    </option>
+  </component>
+</project>

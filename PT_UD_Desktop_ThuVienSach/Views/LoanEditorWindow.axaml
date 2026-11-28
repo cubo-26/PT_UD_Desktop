@@ -1,0 +1,149 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PT_UD_Desktop_ThuVienSach.ViewModels"
+        xmlns:models="using:PT_UD_Desktop_ThuVienSach.Models"
+        x:Class="PT_UD_Desktop_ThuVienSach.Views.LoanEditorWindow"
+        x:DataType="vm:LoanEditorViewModel"
+        Title="{Binding DialogTitle}"
+        Width="580"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+    <ScrollViewer MaxHeight="700">
+        <StackPanel Margin="22" Spacing="14">
+            <TextBlock Text="{Binding DialogTitle}"
+                       FontSize="17"
+                       FontWeight="Bold"
+                       Foreground="#0F172A"/>
+
+            <Border Background="#FEF2F2"
+                    BorderBrush="#FECACA"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="10"
+                    IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Foreground="#B91C1C"
+                           TextWrapping="Wrap"/>
+            </Border>
+
+            <StackPanel>
+                <TextBlock Classes="field-label" Text="Loại giao dịch"/>
+                <ComboBox ItemsSource="{Binding DirectionOptions}"
+                          SelectedItem="{Binding SelectedDirection}"
+                          IsEnabled="{Binding !IsEditMode}"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LoanDirectionOption">
+                            <TextBlock Text="{Binding Label}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <CheckBox IsVisible="{Binding CanCreateNewBookInline}"
+                      IsChecked="{Binding CreateNewBorrowedBook}"
+                      Content="Nhập thông tin sách mới (chưa có trong danh sách)"/>
+
+            <StackPanel IsVisible="{Binding ShowExistingBookPicker}">
+                <TextBlock Classes="field-label" Text="Chọn cuốn sách *"/>
+                <ComboBox ItemsSource="{Binding AvailableBooks}"
+                          SelectedItem="{Binding SelectedBook}"
+                          IsEnabled="{Binding !IsEditMode}"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:Book">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                <TextBlock Text="—" Foreground="#64748B"/>
+                                <TextBlock Text="{Binding Author}" Foreground="#64748B"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <Border Background="#F8FAFC"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12"
+                    IsVisible="{Binding ShowNewBookFields}">
+                <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto,Auto">
+                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,10">
+                        <TextBlock Classes="field-label" Text="Tựa đề sách mượn *"/>
+                        <TextBox Text="{Binding NewBookTitle}" Watermark="Nhập tựa đề..."/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,10">
+                        <TextBlock Classes="field-label" Text="Tác giả *"/>
+                        <TextBox Text="{Binding NewBookAuthor}" Watermark="Tên tác giả..."/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.Column="0">
+                        <TextBlock Classes="field-label" Text="Chủ đề *"/>
+                        <ComboBox ItemsSource="{Binding Topics}"
+                                  SelectedItem="{Binding NewBookTopic}"
+                                  HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:Topic">
+                                    <TextBlock Text="{Binding Name}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.Column="2">
+                        <TextBlock Classes="field-label" Text="Năm xuất bản"/>
+                        <TextBox Text="{Binding NewBookYearText}" Watermark="VD: 2021"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,14,*">
+                <StackPanel Grid.Column="0">
+                    <TextBlock Classes="field-label" Text="{Binding PersonLabel}"/>
+                    <TextBox Text="{Binding PersonName}" Watermark="Họ và tên..."/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Classes="field-label" Text="Số điện thoại / Liên hệ"/>
+                    <TextBox Text="{Binding PhoneNumber}" Watermark="VD: 0912345678"/>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel>
+                <TextBlock Classes="field-label" Text="Ngày mượn / cho mượn *"/>
+                <DatePicker SelectedDate="{Binding LoanDate}" HorizontalAlignment="Stretch"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+                <CheckBox IsChecked="{Binding HasDueDate}" Content="Có hạn trả dự kiến"/>
+                <DatePicker SelectedDate="{Binding DueDate}"
+                            IsEnabled="{Binding HasDueDate}"
+                            HorizontalAlignment="Stretch"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6" IsVisible="{Binding IsEditMode}">
+                <CheckBox IsChecked="{Binding IsReturned}" Content="Đã trả sách"/>
+                <DatePicker SelectedDate="{Binding ReturnDate}"
+                            IsEnabled="{Binding IsReturned}"
+                            HorizontalAlignment="Stretch"/>
+            </StackPanel>
+
+            <StackPanel>
+                <TextBlock Classes="field-label" Text="Ghi chú"/>
+                <TextBox Text="{Binding Notes}"
+                         Watermark="Tình trạng sách khi giao, ghi chú hẹn trả..."
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Height="64"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,4,0,0">
+                <Button Classes="secondary" Content="Hủy" Command="{Binding CancelCommand}"/>
+                <Button Classes="primary" Content="Lưu giao dịch" Command="{Binding SaveCommand}"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

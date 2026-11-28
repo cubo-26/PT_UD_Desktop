@@ -1,0 +1,106 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PT_UD_Desktop_ThuVienSach.ViewModels"
+        xmlns:models="using:PT_UD_Desktop_ThuVienSach.Models"
+        x:Class="PT_UD_Desktop_ThuVienSach.Views.BookEditorWindow"
+        x:DataType="vm:BookEditorViewModel"
+        Title="{Binding DialogTitle}"
+        Width="600"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+    <StackPanel Margin="22" Spacing="14">
+        <TextBlock Text="{Binding DialogTitle}"
+                   FontSize="17"
+                   FontWeight="Bold"
+                   Foreground="#0F172A"/>
+
+        <Border Background="#FEF2F2"
+                BorderBrush="#FECACA"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10"
+                IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="#B91C1C"
+                       TextWrapping="Wrap"/>
+        </Border>
+
+        <Grid ColumnDefinitions="*,14,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+            <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
+                <TextBlock Classes="field-label" Text="Tựa đề sách *"/>
+                <TextBox Text="{Binding Title}" Watermark="Nhập tựa đề sách..."/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,12">
+                <TextBlock Classes="field-label" Text="Tác giả *"/>
+                <TextBox Text="{Binding Author}" Watermark="Tên tác giả..."/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,12">
+                <TextBlock Classes="field-label" Text="Chủ đề *"/>
+                <ComboBox ItemsSource="{Binding Topics}"
+                          SelectedItem="{Binding SelectedTopic}"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:Topic">
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,12">
+                <TextBlock Classes="field-label" Text="Năm xuất bản"/>
+                <TextBox Text="{Binding PublicationYearText}" Watermark="VD: 2022"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,12">
+                <TextBlock Classes="field-label" Text="Nhà xuất bản"/>
+                <TextBox Text="{Binding Publisher}" Watermark="VD: NXB Trẻ"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,0,12">
+                <TextBlock Classes="field-label" Text="Vị trí kệ sách"/>
+                <TextBox Text="{Binding ShelfLocation}" Watermark="VD: Kệ A1"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,0,0,12">
+                <TextBlock Classes="field-label" Text="Nguồn gốc sách"/>
+                <ComboBox ItemsSource="{Binding OwnershipOptions}"
+                          SelectedItem="{Binding SelectedOwnership}"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:OwnershipOption">
+                            <TextBlock Text="{Binding Label}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Grid.Row="4" Grid.Column="0" Margin="0,0,0,12">
+                <TextBlock Classes="field-label" Text="ISBN"/>
+                <TextBox Text="{Binding Isbn}" Watermark="Tùy chọn"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="4" Grid.Column="2" Margin="0,0,0,12">
+                <TextBlock Classes="field-label" Text="Số trang"/>
+                <TextBox Text="{Binding PageCountText}" Watermark="Tùy chọn"/>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel>
+            <TextBlock Classes="field-label" Text="Ghi chú"/>
+            <TextBox Text="{Binding Notes}"
+                     Watermark="Ghi chú thêm về ấn bản, tình trạng sách..."
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     Height="68"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,4,0,0">
+            <Button Classes="secondary" Content="Hủy" Command="{Binding CancelCommand}"/>
+            <Button Classes="primary" Content="Lưu thông tin sách" Command="{Binding SaveCommand}"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

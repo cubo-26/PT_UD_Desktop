@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PT_UD_Desktop_ThuVienSach.Views.ConfirmDialog"
+        Title="Xác nhận"
+        Width="420"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+    <StackPanel Margin="20" Spacing="16">
+        <TextBlock x:Name="TitleBlock"
+                   FontSize="16"
+                   FontWeight="Bold"
+                   Foreground="#0F172A"
+                   TextWrapping="Wrap"/>
+        <TextBlock x:Name="MessageBlock"
+                   FontSize="13"
+                   Foreground="#475569"
+                   TextWrapping="Wrap"
+                   LineHeight="20"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button x:Name="CancelButton"
+                    Classes="secondary"
+                    Content="Hủy"
+                    Click="OnCancelClick"/>
+            <Button x:Name="ConfirmButton"
+                    Classes="primary"
+                    Content="Xác nhận"
+                    Click="OnConfirmClick"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

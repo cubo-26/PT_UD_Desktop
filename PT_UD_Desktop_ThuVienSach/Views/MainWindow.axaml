@@ -1,0 +1,513 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PT_UD_Desktop_ThuVienSach.ViewModels"
+        xmlns:models="using:PT_UD_Desktop_ThuVienSach.Models"
+        xmlns:conv="using:PT_UD_Desktop_ThuVienSach.Converters"
+        x:Class="PT_UD_Desktop_ThuVienSach.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Quản Lý Thư Viện Sách Cá Nhân — Đề tài 1"
+        Width="1220"
+        Height="780"
+        MinWidth="960"
+        MinHeight="620"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid ColumnDefinitions="250,*">
+
+        <!-- SIDEBAR ĐIỀU HƯỚNG -->
+        <Border Grid.Column="0"
+                Background="#F1F5F9"
+                BorderBrush="#E2E8F0"
+                BorderThickness="0,0,1,0"
+                Padding="16">
+            <DockPanel LastChildFill="True">
+                <!-- Logo / Tiêu đề ứng dụng -->
+                <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="4,4,4,20">
+                    <TextBlock Text="THƯ VIỆN CÁ NHÂN"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="#0F172A"/>
+                    <TextBlock Text="Quản lý sách, chủ đề &amp; mượn trả"
+                               FontSize="12"
+                               Foreground="#64748B"/>
+                </StackPanel>
+
+                <!-- Thẻ thống kê nhanh ở cuối sidebar -->
+                <Border DockPanel.Dock="Bottom"
+                        Background="#FFFFFF"
+                        BorderBrush="#E2E8F0"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="12"
+                        Margin="0,12,0,0">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="TỔNG QUAN TỦ SÁCH"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="#64748B"/>
+
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Tổng số sách:" Foreground="#475569"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Stats.TotalBooks}" FontWeight="Bold" Foreground="#0F172A"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Chủ đề:" Foreground="#475569" Margin="0,4,0,0"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Stats.TotalTopics}" FontWeight="Bold" Foreground="#0F172A" Margin="0,4,0,0"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Tác giả:" Foreground="#475569" Margin="0,4,0,0"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Stats.TotalAuthors}" FontWeight="Bold" Foreground="#0F172A" Margin="0,4,0,0"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Đang cho mượn:" Foreground="#475569" Margin="0,4,0,0"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Stats.ActiveLentOutCount}" FontWeight="Bold" Foreground="#2563EB" Margin="0,4,0,0"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Đang đi mượn:" Foreground="#475569" Margin="0,4,0,0"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Stats.ActiveBorrowedInCount}" FontWeight="Bold" Foreground="#D97706" Margin="0,4,0,0"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Menu các chức năng chính -->
+                <StackPanel Spacing="6">
+                    <Button Classes="nav"
+                            Classes.active="{Binding IsBooksTab}"
+                            Command="{Binding SelectTabCommand}"
+                            CommandParameter="0"
+                            Content="Kho sách &amp; Tìm kiếm"/>
+
+                    <Button Classes="nav"
+                            Classes.active="{Binding IsByTopicTab}"
+                            Command="{Binding SelectTabCommand}"
+                            CommandParameter="1"
+                            Content="Danh mục theo chủ đề"/>
+
+                    <Button Classes="nav"
+                            Classes.active="{Binding IsByAuthorTab}"
+                            Command="{Binding SelectTabCommand}"
+                            CommandParameter="2"
+                            Content="Danh mục theo tác giả"/>
+
+                    <Button Classes="nav"
+                            Classes.active="{Binding IsLoansTab}"
+                            Command="{Binding SelectTabCommand}"
+                            CommandParameter="3"
+                            Content="Sách mượn &amp; Cho mượn"/>
+
+                    <Button Classes="nav"
+                            Classes.active="{Binding IsTopicsTab}"
+                            Command="{Binding SelectTabCommand}"
+                            CommandParameter="4"
+                            Content="Quản lý chủ đề sách"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- NỘI DUNG CHÍNH -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,*">
+
+            <!-- Thanh thông báo kết quả / lỗi -->
+            <Border Grid.Row="0"
+                    Margin="20,16,20,0"
+                    Padding="12,10"
+                    CornerRadius="8"
+                    BorderThickness="1"
+                    Classes="status-banner"
+                    Classes.error="{Binding IsErrorStatus}"
+                    IsVisible="{Binding HasStatusMessage}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Content="Đóng"
+                            Foreground="#475569"
+                            Padding="8,2"
+                            Command="{Binding DismissStatusCommand}"/>
+                    <TextBlock Text="{Binding StatusMessage}"
+                               VerticalAlignment="Center"
+                               FontWeight="Medium"
+                               TextWrapping="Wrap"/>
+                </DockPanel>
+            </Border>
+
+            <!-- TAB 0: KHO SÁCH & TÌM KIẾM -->
+            <Grid Grid.Row="1"
+                  IsVisible="{Binding IsBooksTab}"
+                  RowDefinitions="Auto,Auto,*"
+                  Margin="20">
+
+                <!-- Header + Nút thao tác -->
+                <DockPanel Grid.Row="0" Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                        <Button Classes="primary" Content="+ Thêm sách" Command="{Binding AddBookCommand}"/>
+                        <Button Classes="secondary" Content="Sửa" Command="{Binding EditBookCommand}"/>
+                        <Button Classes="success" Content="Cho mượn" Command="{Binding LendSelectedBookCommand}"/>
+                        <Button Classes="danger" Content="Xóa" Command="{Binding DeleteBookCommand}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Kho sách &amp; Tìm kiếm" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="Tìm kiếm theo tựa đề, tác giả, năm xuất bản, chủ đề và liệt kê theo thứ tự từ điển"
+                                   Foreground="#64748B" FontSize="12" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Thanh tìm kiếm & bộ lọc -->
+                <Border Grid.Row="1" Classes="card" Margin="0,0,0,14">
+                    <Grid ColumnDefinitions="2*,12,1.1*,12,1.1*,12,0.9*,12,1.2*,12,Auto">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Classes="field-label" Text="Từ khóa tìm kiếm"/>
+                            <TextBox Text="{Binding SearchKeyword}"
+                                     Watermark="Nhập tựa đề, tác giả, năm hoặc chủ đề..."/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Classes="field-label" Text="Tìm theo"/>
+                            <ComboBox ItemsSource="{Binding SearchFieldOptions}"
+                                      SelectedItem="{Binding SelectedSearchField}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SearchFieldOption">
+                                        <TextBlock Text="{Binding Label}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Classes="field-label" Text="Lọc chủ đề"/>
+                            <ComboBox ItemsSource="{Binding TopicFilterOptions}"
+                                      SelectedItem="{Binding SelectedTopicFilter}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TopicFilterItem">
+                                        <TextBlock Text="{Binding Label}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="6">
+                            <TextBlock Classes="field-label" Text="Năm XB"/>
+                            <ComboBox ItemsSource="{Binding YearFilterOptions}"
+                                      SelectedItem="{Binding SelectedYearFilter}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:YearFilterItem">
+                                        <TextBlock Text="{Binding Label}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="8">
+                            <TextBlock Classes="field-label" Text="Sắp xếp"/>
+                            <ComboBox ItemsSource="{Binding SortModeOptions}"
+                                      SelectedItem="{Binding SelectedSortMode}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SortModeOption">
+                                        <TextBlock Text="{Binding Label}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <Button Grid.Column="10"
+                                Classes="secondary"
+                                Content="Đặt lại"
+                                VerticalAlignment="Bottom"
+                                Command="{Binding ResetBookFiltersCommand}"/>
+                    </Grid>
+                </Border>
+
+                <!-- Bảng danh sách sách -->
+                <Border Grid.Row="2" Classes="card" Padding="0">
+                    <DataGrid ItemsSource="{Binding Books}"
+                              SelectedItem="{Binding SelectedBook}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              GridLinesVisibility="Horizontal"
+                              CanUserReorderColumns="True"
+                              CanUserResizeColumns="True"
+                              SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn x:DataType="models:Book" Header="Tựa đề sách" Binding="{Binding Title}" Width="2*"/>
+                            <DataGridTextColumn x:DataType="models:Book" Header="Tác giả" Binding="{Binding Author}" Width="1.3*"/>
+                            <DataGridTextColumn x:DataType="models:Book" Header="Chủ đề" Binding="{Binding TopicName}" Width="1.2*"/>
+                            <DataGridTextColumn x:DataType="models:Book" Header="Năm XB" Binding="{Binding PublicationYearDisplay}" Width="85"/>
+                            <DataGridTextColumn x:DataType="models:Book" Header="Vị trí" Binding="{Binding ShelfLocation}" Width="85"/>
+                            <DataGridTextColumn x:DataType="models:Book" Header="Nguồn gốc" Binding="{Binding OwnershipDisplay}" Width="115"/>
+                            <DataGridTextColumn x:DataType="models:Book" Header="Trạng thái hiện tại" Binding="{Binding CurrentStatusDisplay}" Width="1.4*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+
+            <!-- TAB 1: DANH MỤC THEO CHỦ ĐỀ -->
+            <Grid Grid.Row="1"
+                  IsVisible="{Binding IsByTopicTab}"
+                  RowDefinitions="Auto,*"
+                  Margin="20">
+
+                <DockPanel Grid.Row="0" Margin="0,0,0,14">
+                    <Button DockPanel.Dock="Right"
+                            Classes="primary"
+                            Content="+ Thêm sách vào chủ đề này"
+                            Command="{Binding AddBookInSelectedTopicCommand}"/>
+                    <StackPanel>
+                        <TextBlock Text="Danh mục sách theo từng chủ đề" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="Chọn một chủ đề bên trái để xem toàn bộ sách thuộc chủ đề đó"
+                                   Foreground="#64748B" FontSize="12" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <Grid Grid.Row="1" ColumnDefinitions="280,16,*">
+                    <Border Grid.Column="0" Classes="card" Padding="10">
+                        <ListBox ItemsSource="{Binding Topics}"
+                                 SelectedItem="{Binding SelectedBrowseTopic}"
+                                 Background="Transparent">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:Topic">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,6">
+                                        <Border Grid.Column="0"
+                                                Width="10" Height="10"
+                                                CornerRadius="5"
+                                                Background="{Binding AccentColor, Converter={x:Static conv:HexToBrushConverter.Instance}}"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,10,0"/>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Description}"
+                                                       FontSize="11"
+                                                       Foreground="#64748B"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxLines="1"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="2"
+                                                Background="#EFF6FF"
+                                                CornerRadius="10"
+                                                Padding="8,2"
+                                                VerticalAlignment="Center"
+                                                Margin="8,0,0,0">
+                                            <TextBlock Text="{Binding BookCount}"
+                                                       FontSize="11"
+                                                       FontWeight="Bold"
+                                                       Foreground="#1D4ED8"/>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+
+                    <Border Grid.Column="2" Classes="card" Padding="0">
+                        <DataGrid ItemsSource="{Binding BooksInSelectedTopic}"
+                                  SelectedItem="{Binding SelectedTopicBook}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  GridLinesVisibility="Horizontal"
+                                  CanUserResizeColumns="True"
+                                  SelectionMode="Single">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn x:DataType="models:Book" Header="Tựa đề sách" Binding="{Binding Title}" Width="2*"/>
+                                <DataGridTextColumn x:DataType="models:Book" Header="Tác giả" Binding="{Binding Author}" Width="1.4*"/>
+                                <DataGridTextColumn x:DataType="models:Book" Header="Năm XB" Binding="{Binding PublicationYearDisplay}" Width="85"/>
+                                <DataGridTextColumn x:DataType="models:Book" Header="Nhà xuất bản" Binding="{Binding Publisher}" Width="1.2*"/>
+                                <DataGridTextColumn x:DataType="models:Book" Header="Vị trí" Binding="{Binding ShelfLocation}" Width="85"/>
+                                <DataGridTextColumn x:DataType="models:Book" Header="Trạng thái" Binding="{Binding CurrentStatusDisplay}" Width="1.3*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- TAB 2: DANH MỤC THEO TÁC GIẢ -->
+            <Grid Grid.Row="1"
+                  IsVisible="{Binding IsByAuthorTab}"
+                  RowDefinitions="Auto,*"
+                  Margin="20">
+
+                <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                    <TextBlock Text="Danh mục sách theo từng tác giả" FontSize="20" FontWeight="Bold"/>
+                    <TextBlock Text="Chọn một tác giả để xem tất cả các cuốn sách của tác giả đó trong thư viện"
+                               Foreground="#64748B" FontSize="12" Margin="0,2,0,0"/>
+                </StackPanel>
+
+                <Grid Grid.Row="1" ColumnDefinitions="280,16,*">
+                    <Border Grid.Column="0" Classes="card" Padding="12">
+                        <DockPanel>
+                            <TextBox DockPanel.Dock="Top"
+                                     Text="{Binding AuthorSearchKeyword}"
+                                     Watermark="Lọc tên tác giả..."
+                                     Margin="0,0,0,10"/>
+                            <ListBox ItemsSource="{Binding FilteredAuthors}"
+                                     SelectedItem="{Binding SelectedAuthor}"
+                                     Background="Transparent">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:AuthorSummary">
+                                        <DockPanel Margin="4,6">
+                                            <Border DockPanel.Dock="Right"
+                                                    Background="#F1F5F9"
+                                                    CornerRadius="10"
+                                                    Padding="8,2"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding BookCount}"
+                                                           FontSize="11"
+                                                           FontWeight="Bold"
+                                                           Foreground="#334155"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding AuthorName}"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Classes="card" Padding="0">
+                        <DataGrid ItemsSource="{Binding BooksBySelectedAuthor}"
+                                  SelectedItem="{Binding SelectedAuthorBook}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  GridLinesVisibility="Horizontal"
+                                  CanUserResizeColumns="True"
+                                  SelectionMode="Single">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn x:DataType="models:Book" Header="Tựa đề sách" Binding="{Binding Title}" Width="2*"/>
+                                <DataGridTextColumn x:DataType="models:Book" Header="Chủ đề" Binding="{Binding TopicName}" Width="1.2*"/>
+                                <DataGridTextColumn x:DataType="models:Book" Header="Năm XB" Binding="{Binding PublicationYearDisplay}" Width="85"/>
+                                <DataGridTextColumn x:DataType="models:Book" Header="Nhà xuất bản" Binding="{Binding Publisher}" Width="1.2*"/>
+                                <DataGridTextColumn x:DataType="models:Book" Header="Nguồn gốc" Binding="{Binding OwnershipDisplay}" Width="115"/>
+                                <DataGridTextColumn x:DataType="models:Book" Header="Trạng thái" Binding="{Binding CurrentStatusDisplay}" Width="1.3*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- TAB 3: SÁCH MƯỢN & CHO MƯỢN -->
+            <Grid Grid.Row="1"
+                  IsVisible="{Binding IsLoansTab}"
+                  RowDefinitions="Auto,Auto,*"
+                  Margin="20">
+
+                <DockPanel Grid.Row="0" Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                        <Button Classes="primary" Content="+ Cho mượn sách" Command="{Binding NewLentOutCommand}"/>
+                        <Button Classes="secondary" Content="+ Mượn của người khác" Command="{Binding NewBorrowedInCommand}"/>
+                        <Button Classes="secondary" Content="Sửa" Command="{Binding EditLoanCommand}"/>
+                        <Button Classes="success" Content="Đánh dấu đã trả" Command="{Binding MarkLoanReturnedCommand}"/>
+                        <Button Classes="danger" Content="Xóa" Command="{Binding DeleteLoanCommand}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Quản lý sách mượn &amp; cho mượn" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="Ghi nhận và theo dõi danh mục sách cho người khác mượn hoặc mượn của người khác"
+                                   Foreground="#64748B" FontSize="12" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <Border Grid.Row="1" Classes="card" Margin="0,0,0,14">
+                    <Grid ColumnDefinitions="2*,14,1.3*,14,Auto">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Classes="field-label" Text="Tìm giao dịch"/>
+                            <TextBox Text="{Binding LoanSearchKeyword}"
+                                     Watermark="Tìm theo tựa sách, tác giả hoặc tên người mượn/cho mượn..."/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Classes="field-label" Text="Lọc danh mục"/>
+                            <ComboBox ItemsSource="{Binding LoanFilterOptions}"
+                                      SelectedItem="{Binding SelectedLoanFilter}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LoanFilterOption">
+                                        <TextBlock Text="{Binding Label}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom" Margin="8,0,0,4">
+                            <Border Background="#EFF6FF" CornerRadius="6" Padding="10,6">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="Đang cho mượn:" Foreground="#1D4ED8" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Stats.ActiveLentOutCount}" Foreground="#1D4ED8" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#FFFBEB" CornerRadius="6" Padding="10,6">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="Đang mượn:" Foreground="#B45309" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Stats.ActiveBorrowedInCount}" Foreground="#B45309" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#FEF2F2" CornerRadius="6" Padding="10,6">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="Quá hạn:" Foreground="#DC2626" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Stats.OverdueCount}" Foreground="#DC2626" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="2" Classes="card" Padding="0">
+                    <DataGrid ItemsSource="{Binding Loans}"
+                              SelectedItem="{Binding SelectedLoan}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              GridLinesVisibility="Horizontal"
+                              CanUserResizeColumns="True"
+                              SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn x:DataType="models:BookLoan" Header="Loại" Binding="{Binding DirectionDisplay}" Width="140"/>
+                            <DataGridTextColumn x:DataType="models:BookLoan" Header="Tựa đề sách" Binding="{Binding BookTitle}" Width="1.8*"/>
+                            <DataGridTextColumn x:DataType="models:BookLoan" Header="Tác giả" Binding="{Binding BookAuthor}" Width="1.1*"/>
+                            <DataGridTextColumn x:DataType="models:BookLoan" Header="Người liên quan" Binding="{Binding PersonName}" Width="1.2*"/>
+                            <DataGridTextColumn x:DataType="models:BookLoan" Header="Liên hệ" Binding="{Binding PhoneNumber}" Width="105"/>
+                            <DataGridTextColumn x:DataType="models:BookLoan" Header="Ngày giao dịch" Binding="{Binding LoanDateDisplay}" Width="105"/>
+                            <DataGridTextColumn x:DataType="models:BookLoan" Header="Hạn trả" Binding="{Binding DueDateDisplay}" Width="95"/>
+                            <DataGridTextColumn x:DataType="models:BookLoan" Header="Trạng thái" Binding="{Binding StatusDisplay}" Width="1.2*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+
+            <!-- TAB 4: QUẢN LÝ CHỦ ĐỀ SÁCH -->
+            <Grid Grid.Row="1"
+                  IsVisible="{Binding IsTopicsTab}"
+                  RowDefinitions="Auto,*"
+                  Margin="20">
+
+                <DockPanel Grid.Row="0" Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                        <Button Classes="primary" Content="+ Thêm chủ đề" Command="{Binding AddTopicCommand}"/>
+                        <Button Classes="secondary" Content="Cập nhật" Command="{Binding EditTopicCommand}"/>
+                        <Button Classes="danger" Content="Xóa chủ đề" Command="{Binding DeleteTopicCommand}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Quản lý chủ đề sách" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="Thêm, cập nhật hoặc xóa các chủ đề phân loại cho tủ sách cá nhân"
+                                   Foreground="#64748B" FontSize="12" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <Border Grid.Row="1" Classes="card" Padding="0">
+                    <DataGrid ItemsSource="{Binding Topics}"
+                              SelectedItem="{Binding SelectedManagedTopic}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              GridLinesVisibility="Horizontal"
+                              CanUserResizeColumns="True"
+                              SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn x:DataType="models:Topic" Header="Tên chủ đề" Binding="{Binding Name}" Width="1.5*"/>
+                            <DataGridTextColumn x:DataType="models:Topic" Header="Mô tả" Binding="{Binding Description}" Width="2.5*"/>
+                            <DataGridTextColumn x:DataType="models:Topic" Header="Số lượng sách" Binding="{Binding BookCount}" Width="120"/>
+                            <DataGridTextColumn x:DataType="models:Topic" Header="Màu nhãn" Binding="{Binding AccentColor}" Width="100"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+
+        </Grid>
+    </Grid>
+</Window>

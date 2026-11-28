@@ -1,0 +1,64 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PT_UD_Desktop_ThuVienSach.ViewModels"
+        xmlns:conv="using:PT_UD_Desktop_ThuVienSach.Converters"
+        x:Class="PT_UD_Desktop_ThuVienSach.Views.TopicEditorWindow"
+        x:DataType="vm:TopicEditorViewModel"
+        Title="{Binding DialogTitle}"
+        Width="460"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+    <StackPanel Margin="22" Spacing="14">
+        <TextBlock Text="{Binding DialogTitle}"
+                   FontSize="17"
+                   FontWeight="Bold"
+                   Foreground="#0F172A"/>
+
+        <Border Background="#FEF2F2"
+                BorderBrush="#FECACA"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10"
+                IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="#B91C1C"
+                       TextWrapping="Wrap"/>
+        </Border>
+
+        <StackPanel>
+            <TextBlock Classes="field-label" Text="Tên chủ đề *"/>
+            <TextBox Text="{Binding Name}" Watermark="Ví dụ: Công nghệ thông tin, Văn học..."/>
+        </StackPanel>
+
+        <StackPanel>
+            <TextBlock Classes="field-label" Text="Màu nhận diện"/>
+            <ComboBox ItemsSource="{Binding ColorPresets}"
+                      SelectedItem="{Binding SelectedColorPreset}"
+                      HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ColorPreset">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Width="14" Height="14" CornerRadius="7" Background="{Binding Hex, Converter={x:Static conv:HexToBrushConverter.Instance}}"/>
+                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </StackPanel>
+
+        <StackPanel>
+            <TextBlock Classes="field-label" Text="Mô tả"/>
+            <TextBox Text="{Binding Description}"
+                     Watermark="Mô tả ngắn gọn về chủ đề sách..."
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     Height="80"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,6,0,0">
+            <Button Classes="secondary" Content="Hủy" Command="{Binding CancelCommand}"/>
+            <Button Classes="primary" Content="Lưu chủ đề" Command="{Binding SaveCommand}"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
